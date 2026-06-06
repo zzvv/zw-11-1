@@ -7,6 +7,7 @@ const ContractContext = createContext()
 
 export const ContractProvider = ({ children }) => {
   const [contracts, setContracts] = useState([])
+  const [templates, setTemplates] = useState([])
   const [stats, setStats] = useState(null)
   const [alerts, setAlerts] = useState([])
   const [loading, setLoading] = useState(false)
@@ -66,17 +67,46 @@ export const ContractProvider = ({ children }) => {
     return res.data
   }
 
+  const fetchTemplates = useCallback(async (filters = {}) => {
+    try {
+      const params = new URLSearchParams()
+      Object.entries(filters).forEach(([k, v]) => { if (v) params.append(k, v) })
+      const res = await axios.get(`${API_BASE}/templates?${params}`)
+      setTemplates(res.data.data || [])
+      return res.data
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  const initTemplates = async () => {
+    try {
+      const res = await axios.get(`${API_BASE}/templates/init`)
+      await fetchTemplates()
+      return res.data
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const createContractFromTemplate = async (templateId, data) => {
+    const res = await axios.post(`${API_BASE}/contracts/from-template/${templateId}`, data)
+    await fetchContracts()
+    return res.data
+  }
+
   useEffect(() => {
     fetchContracts()
     fetchStats()
     fetchAlerts()
-  }, [fetchContracts, fetchStats, fetchAlerts])
+    fetchTemplates()
+  }, [fetchContracts, fetchStats, fetchAlerts, fetchTemplates])
 
   return (
     <ContractContext.Provider value={{
-      contracts, stats, alerts, loading,
-      fetchContracts, fetchStats, fetchAlerts,
-      createContract, updateContract, deleteContract, importContracts
+      contracts, templates, stats, alerts, loading,
+      fetchContracts, fetchStats, fetchAlerts, fetchTemplates, initTemplates,
+      createContract, updateContract, deleteContract, importContracts, createContractFromTemplate
     }}>
       {children}
     </ContractContext.Provider>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Eye, Trash2, AlertTriangle } from 'lucide-react'
+import { Plus, Eye, Trash2, AlertTriangle, Sparkles } from 'lucide-react'
 import { useContracts } from '../context/ContractContext'
 import FilterPanel from '../components/FilterPanel'
 import ImportExport from '../components/ImportExport'
 import ContractForm from '../components/ContractForm'
+import TemplateSelector from '../components/TemplateSelector'
 import ProgressBar from '../components/ProgressBar'
 import moment from 'moment'
 
@@ -12,6 +13,8 @@ export default function ContractList() {
   const { contracts, loading, fetchContracts, deleteContract } = useContracts()
   const [showForm, setShowForm] = useState(false)
   const [editingContract, setEditingContract] = useState(null)
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState(null)
 
   const handleFilter = (filters) => {
     fetchContracts(filters)
@@ -20,6 +23,19 @@ export default function ContractList() {
   const handleDelete = async (id) => {
     if (!confirm('确认删除此合同？')) return
     await deleteContract(id)
+  }
+
+  const handleSelectTemplate = (template) => {
+    setSelectedTemplate(template)
+    setShowTemplateSelector(false)
+    setEditingContract(null)
+    setShowForm(true)
+  }
+
+  const handleCloseForm = () => {
+    setShowForm(false)
+    setSelectedTemplate(null)
+    setEditingContract(null)
   }
 
   const getStatusStyle = (status) => {
@@ -47,7 +63,11 @@ export default function ContractList() {
         <h1 className="text-2xl font-bold">合同管理</h1>
         <div className="flex items-center gap-3">
           <ImportExport />
-          <button onClick={() => { setEditingContract(null); setShowForm(true) }} className="btn-primary">
+          <button onClick={() => setShowTemplateSelector(true)} className="btn-secondary" style={{ backgroundColor: '#fef3c7', color: '#92400e' }}>
+            <Sparkles size={18} />
+            模板速建
+          </button>
+          <button onClick={() => { setEditingContract(null); setSelectedTemplate(null); setShowForm(true) }} className="btn-primary">
             <Plus size={18} />
             新增合同
           </button>
@@ -112,7 +132,14 @@ export default function ContractList() {
       )}
 
       {showForm && (
-        <ContractForm contract={editingContract} onClose={() => setShowForm(false)} />
+        <ContractForm contract={editingContract} template={selectedTemplate} onClose={handleCloseForm} />
+      )}
+
+      {showTemplateSelector && (
+        <TemplateSelector
+          onSelect={handleSelectTemplate}
+          onClose={() => setShowTemplateSelector(false)}
+        />
       )}
     </div>
   )

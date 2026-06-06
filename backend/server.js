@@ -6,6 +6,7 @@ const contractRoutes = require('./routes/contracts');
 const paymentRoutes = require('./routes/payments');
 const changeRoutes = require('./routes/changes');
 const dashboardRoutes = require('./routes/dashboard');
+const templateRoutes = require('./routes/templates');
 const { startScheduler } = require('./utils/scheduler');
 
 dotenv.config();
@@ -21,6 +22,7 @@ app.use('/api/contracts', contractRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/changes', changeRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/templates', templateRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
